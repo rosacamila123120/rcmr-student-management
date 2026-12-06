@@ -3,15 +3,18 @@
 {% block title %}{{ title }} | RCMR{% endblock %}
 
 {% block content %}
-<div class="mb-4"><a href="{% url 'student_list' %}" class="action-link ps-0">&larr; Back to directory</a><div class="eyebrow mt-3">Student records / {{ title }}</div><h1 class="page-title">{{ title }}</h1><p class="page-subtitle">{% if student %}Update this student's information below.{% else %}Enter the details to add a student to the directory.{% endif %}</p></div>
+<header class="page-head">
+    <div><div class="eyebrow">Student directory / {{ title }}</div><h1 class="page-title">{{ title }}</h1><p class="page-subtitle">{% if student %}Review and update this student's information.{% else %}Add a student to the directory.{% endif %}</p></div>
+    <a href="{% url 'student_list' %}" class="btn btn-light"><span class="me-1" aria-hidden="true"></span> Back to directory</a>
+</header>
 
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-lg-8">
         <section class="panel form-panel">
             <form method="post" novalidate>
                 {% csrf_token %}
                 {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
-                <div class="form-section">Personal information</div>
+                <div class="form-section">Personal details</div>
                 <div class="row g-3">
                     {% for field in form %}
                     {% if field.name == 'student_id' %}<div class="col-12"><div class="form-section mt-2">Academic details</div></div>{% endif %}
@@ -23,10 +26,10 @@
                     </div>
                     {% endfor %}
                 </div>
-                <div class="d-flex justify-content-end gap-2 border-top pt-4 mt-2"><a href="{% url 'student_list' %}" class="btn btn-light">Cancel</a><button class="btn btn-primary" type="submit">{% if student %}Save changes{% else %}Create student record{% endif %}</button></div>
+                <div class="d-flex justify-content-between align-items-center gap-2 border-top pt-4 mt-2"><a href="{% url 'student_list' %}" class="action-link">Cancel and return</a><button class="btn btn-primary" type="submit">{% if student %}Save student changes{% else %}Create student record{% endif %} <span class="ms-1" aria-hidden="true"></span></button></div>
             </form>
         </section>
     </div>
-    <aside class="col-lg-4"><div class="panel p-4"><div class="stat-icon mb-3" aria-hidden="true">i</div><h2 class="h6 fw-bold">Before you save</h2><p class="page-subtitle mb-3">Student IDs and email addresses must be unique. Review the information before submitting.</p><div class="security-note"><span class="security-note-icon" aria-hidden="true">*</span><span class="small text-secondary">Every field is required. Duplicate IDs and email addresses will be flagged automatically.</span></div></div></aside>
+    <aside class="col-lg-4"><div class="panel p-4"><div class="stat-icon mb-3" aria-hidden="true">i</div><h2 class="h6 fw-bold">A quick check</h2><p class="page-subtitle mb-3">Make sure each field is accurate before saving. Student IDs and email addresses must be unique.</p><div class="security-note"><span class="security-note-icon" aria-hidden="true">✓</span><span class="small text-secondary">Duplicate IDs and email addresses will be flagged when you submit.</span></div></div></aside>
 </div>
 {% endblock %}
