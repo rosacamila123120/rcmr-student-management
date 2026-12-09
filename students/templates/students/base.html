@@ -29,6 +29,10 @@
         <nav aria-label="Main navigation">
             <a class="rail-link {% if request.resolver_match.url_name == 'student_list' %}active{% endif %}" href="{% url 'student_list' %}"><span class="rail-icon" aria-hidden="true">SD</span>Student directory</a>
             <a class="rail-link {% if request.resolver_match.url_name == 'student_create' %}active{% endif %}" href="{% url 'student_create' %}"><span class="rail-icon" aria-hidden="true">+</span>Add student</a>
+            <a class="rail-link {% if 'course_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'course_list' %}"><span class="rail-icon" aria-hidden="true">CR</span>Course directory</a>
+            <a class="rail-link {% if request.resolver_match.url_name == 'course_create' %}active{% endif %}" href="{% url 'course_create' %}"><span class="rail-icon" aria-hidden="true">+</span>Add course</a>
+            <a class="rail-link {% if 'teacher_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'teacher_list' %}"><span class="rail-icon" aria-hidden="true">TC</span>Teacher directory</a>
+            <a class="rail-link {% if request.resolver_match.url_name == 'teacher_create' %}active{% endif %}" href="{% url 'teacher_create' %}"><span class="rail-icon" aria-hidden="true">+</span>Add teacher</a>
         </nav>
         <div class="rail-bottom">
             <div class="rail-note">A clear view of every student record.</div>

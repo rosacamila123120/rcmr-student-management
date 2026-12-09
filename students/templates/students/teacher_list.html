@@ -1,0 +1,40 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Teacher directory | RCMR{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div><div class="eyebrow">Personnel overview</div><h1 class="page-title">Teacher directory</h1><p class="page-subtitle">Search and manage teacher records from one place.</p></div>
+    <a href="{% url 'teacher_create' %}" class="btn btn-primary"><span class="me-2" aria-hidden="true">+</span>Add teacher</a>
+</header>
+
+<section class="row g-3 mb-4" aria-label="Teacher summary">
+    <div class="col-sm-6 col-xl-4"><div class="stat-card"><div><div class="stat-label">Total teachers</div><div class="stat-value">{{ total_teachers }}</div></div><div class="stat-icon" aria-hidden="true">TC</div></div></div>
+    <div class="col-sm-6 col-xl-4"><div class="stat-card"><div><div class="stat-label">Active teachers</div><div class="stat-value">{{ active_teachers }}</div></div><div class="stat-icon" aria-hidden="true">ON</div></div></div>
+    <div class="col-xl-4"><div class="stat-card"><div><div class="stat-label">Records in this view</div><div class="stat-value">{{ filtered_count }} <span class="fs-6 fw-semibold text-secondary">/ {{ total_teachers }}</span></div></div><div class="stat-icon" aria-hidden="true">↗</div></div></div>
+</section>
+
+<form method="get" class="panel filter-panel" role="search">
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-5"><label for="teacher-search" class="form-label">Find a teacher</label><div class="input-group"><span class="input-group-text" aria-hidden="true">Search</span><input id="teacher-search" class="form-control" type="search" name="search" value="{{ search_query }}" placeholder="Name, ID, email, department, or specialization"></div></div>
+        <div class="col-sm-6 col-lg-3"><label for="department-filter" class="form-label">Department</label><select id="department-filter" class="form-select" name="department"><option value="">All departments</option>{% for department in departments %}<option value="{{ department }}" {% if department_filter == department %}selected{% endif %}>{{ department }}</option>{% endfor %}</select></div>
+        <div class="col-sm-6 col-lg-2"><label for="status-filter" class="form-label">Status</label><select id="status-filter" class="form-select" name="status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="col-6 col-lg-1 d-grid"><button class="btn btn-primary" type="submit">Apply</button></div>
+        <div class="col-6 col-lg-1 d-grid"><a class="btn btn-light" href="{% url 'teacher_list' %}">Clear</a></div>
+    </div>
+</form>
+
+<section class="panel table-panel" aria-label="Teacher records">
+    <div class="table-toolbar"><div><div class="table-title">Teacher records</div><div class="table-meta">{{ filtered_count }} result{{ filtered_count|pluralize }}{% if search_query or department_filter or status_filter %} / filtered view{% endif %}</div></div><a class="btn btn-light" href="{% url 'teacher_export' %}?search={{ search_query|urlencode }}&amp;department={{ department_filter|urlencode }}&amp;status={{ status_filter|urlencode }}">Download CSV</a></div>
+    <div class="table-responsive"><table class="table">
+        <thead><tr><th scope="col">Teacher</th><th scope="col">Teacher ID</th><th scope="col">Department</th><th scope="col">Specialization</th><th scope="col">Status</th><th scope="col" class="text-end">Manage</th></tr></thead>
+        <tbody>
+        {% for teacher in teachers %}
+            <tr><td><div class="student-name">{{ teacher.get_full_name }}</div><div class="student-email">{{ teacher.email }}</div></td><td><span class="student-id">{{ teacher.teacher_id }}</span></td><td><span class="course-tag">{{ teacher.department }}</span></td><td>{{ teacher.specialization }}</td><td>{% if teacher.status == 'active' %}<span class="year-tag">Active</span>{% elif teacher.status == 'leave' %}<span class="course-tag">On leave</span>{% else %}<span class="course-tag">Inactive</span>{% endif %}</td><td class="text-end text-nowrap"><a class="action-link" href="{% url 'teacher_update' teacher.pk %}">Edit</a><a class="action-link text-danger" href="{% url 'teacher_delete' teacher.pk %}">Delete</a></td></tr>
+        {% empty %}
+            <tr><td colspan="6"><div class="empty-state"><div class="empty-mark" aria-hidden="true">TC</div><div class="empty-title">No matching teachers</div><p class="empty-copy mb-3">{% if search_query or department_filter or status_filter %}Try a different search or clear the filters.{% else %}Add a teacher to begin building the directory.{% endif %}</p>{% if search_query or department_filter or status_filter %}<a class="btn btn-light" href="{% url 'teacher_list' %}">Clear filters</a>{% else %}<a class="btn btn-primary" href="{% url 'teacher_create' %}">Add a teacher</a>{% endif %}</div></td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Delete course | RCMR{% endblock %}
+
+{% block content %}
+<div class="confirm-shell">
+    <section class="panel confirm-panel text-center">
+        <div class="confirm-icon" aria-hidden="true">!</div>
+        <div class="eyebrow" style="color:#b84c47">Course record / Remove</div>
+        <h1 class="h3 fw-bold mt-2 mb-2">Remove this course?</h1>
+        <p class="page-subtitle mb-4">This will permanently remove the course from the catalog.</p>
+        <div class="confirm-record mb-4"><div class="student-name">{{ course.name }}</div><div class="student-email mt-1">{{ course.code }} / {{ course.department }}</div><div class="student-email mt-1">{{ course.credits }} credits / {% if course.is_active %}Active{% else %}Inactive{% endif %}</div></div>
+        <form method="post" class="confirm-actions">{% csrf_token %}<a href="{% url 'course_list' %}" class="btn btn-light">Keep record</a><button type="submit" class="btn btn-danger">Remove course</button></form>
+    </section>
+</div>
+{% endblock %}

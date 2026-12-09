@@ -11,8 +11,8 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.html import format_html
 
-from .forms import StudentForm
-from .models import Student
+from .forms import CourseForm, StudentForm, TeacherForm
+from .models import Course, Student, Teacher
 
 
 def login_view(request):
@@ -119,3 +119,197 @@ def student_delete(request, pk):
         messages.success(request, format_html('Student <strong>{}</strong> was deleted.', name))
         return redirect('student_list')
     return render(request, 'students/student_confirm_delete.html', {'student': student})
+
+
+def filtered_courses(request):
+    courses = Course.objects.all()
+    search_query = request.GET.get('search', '').strip()
+    department_filter = request.GET.get('department', '').strip()
+    status_filter = request.GET.get('status', '').strip()
+
+    if search_query:
+        courses = courses.filter(
+            reduce(or_, (
+                Q(code__icontains=search_query),
+                Q(name__icontains=search_query),
+                Q(department__icontains=search_query),
+                Q(description__icontains=search_query),
+            ))
+        )
+    if department_filter:
+        courses = courses.filter(department__iexact=department_filter)
+    if status_filter == 'active':
+        courses = courses.filter(is_active=True)
+    elif status_filter == 'inactive':
+        courses = courses.filter(is_active=False)
+    return courses.order_by('code', 'name')
+
+
+@login_required
+def course_list(request):
+    courses = filtered_courses(request)
+    departments = Course.objects.order_by('department').values_list('department', flat=True).distinct()
+    return render(request, 'students/course_list.html', {
+        'courses': courses,
+        'departments': departments,
+        'search_query': request.GET.get('search', '').strip(),
+        'department_filter': request.GET.get('department', '').strip(),
+        'status_filter': request.GET.get('status', '').strip(),
+        'total_courses': Course.objects.count(),
+        'active_courses': Course.objects.filter(is_active=True).count(),
+        'filtered_count': courses.count(),
+    })
+
+
+@login_required
+def course_export(request):
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="courses.csv"'
+    response.write('\ufeff')
+    writer = csv.writer(response)
+    writer.writerow(['Course code', 'Name', 'Department', 'Credits', 'Status', 'Description'])
+    for course in filtered_courses(request):
+        writer.writerow([
+            course.code,
+            course.name,
+            course.department,
+            course.credits,
+            'Active' if course.is_active else 'Inactive',
+            course.description,
+        ])
+    return response
+
+
+@login_required
+def course_create(request):
+    form = CourseForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        course = form.save()
+        messages.success(request, format_html('Course <strong>{}</strong> was added.', course.name))
+        return redirect('course_list')
+    return render(request, 'students/course_form.html', {
+        'form': form,
+        'title': 'Add course',
+        'course': None,
+    })
+
+
+@login_required
+def course_update(request, pk):
+    course = get_object_or_404(Course, pk=pk)
+    form = CourseForm(request.POST or None, instance=course)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, format_html('Changes to <strong>{}</strong> were saved.', course.name))
+        return redirect('course_list')
+    return render(request, 'students/course_form.html', {
+        'form': form,
+        'title': 'Edit course',
+        'course': course,
+    })
+
+
+@login_required
+def course_delete(request, pk):
+    course = get_object_or_404(Course, pk=pk)
+    if request.method == 'POST':
+        name = course.name
+        course.delete()
+        messages.success(request, format_html('Course <strong>{}</strong> was deleted.', name))
+        return redirect('course_list')
+    return render(request, 'students/course_confirm_delete.html', {'course': course})
+
+
+def filtered_teachers(request):
+    teachers = Teacher.objects.all()
+    search_query = request.GET.get('search', '').strip()
+    department_filter = request.GET.get('department', '').strip()
+    status_filter = request.GET.get('status', '').strip()
+
+    if search_query:
+        search_fields = ('teacher_id', 'first_name', 'last_name', 'email', 'department', 'specialization')
+        teachers = teachers.filter(
+            reduce(or_, (Q(**{f'{field}__icontains': search_query}) for field in search_fields))
+        )
+    if department_filter:
+        teachers = teachers.filter(department__iexact=department_filter)
+    if status_filter in dict(Teacher.STATUS_CHOICES):
+        teachers = teachers.filter(status=status_filter)
+    return teachers.order_by('last_name', 'first_name', 'teacher_id')
+
+
+@login_required
+def teacher_list(request):
+    teachers = filtered_teachers(request)
+    departments = Teacher.objects.order_by('department').values_list('department', flat=True).distinct()
+    return render(request, 'students/teacher_list.html', {
+        'teachers': teachers,
+        'departments': departments,
+        'search_query': request.GET.get('search', '').strip(),
+        'department_filter': request.GET.get('department', '').strip(),
+        'status_filter': request.GET.get('status', '').strip(),
+        'status_choices': Teacher.STATUS_CHOICES,
+        'total_teachers': Teacher.objects.count(),
+        'active_teachers': Teacher.objects.filter(status='active').count(),
+        'filtered_count': teachers.count(),
+    })
+
+
+@login_required
+def teacher_export(request):
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="teachers.csv"'
+    response.write('\ufeff')
+    writer = csv.writer(response)
+    writer.writerow(['Teacher ID', 'First name', 'Last name', 'Email', 'Department', 'Specialization', 'Status'])
+    for teacher in filtered_teachers(request):
+        writer.writerow([
+            teacher.teacher_id,
+            teacher.first_name,
+            teacher.last_name,
+            teacher.email,
+            teacher.department,
+            teacher.specialization,
+            teacher.get_status_display(),
+        ])
+    return response
+
+
+@login_required
+def teacher_create(request):
+    form = TeacherForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        teacher = form.save()
+        messages.success(request, format_html('Teacher <strong>{}</strong> was added.', teacher.get_full_name()))
+        return redirect('teacher_list')
+    return render(request, 'students/teacher_form.html', {
+        'form': form,
+        'title': 'Add teacher',
+        'teacher': None,
+    })
+
+
+@login_required
+def teacher_update(request, pk):
+    teacher = get_object_or_404(Teacher, pk=pk)
+    form = TeacherForm(request.POST or None, instance=teacher)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, format_html('Changes to <strong>{}</strong> were saved.', teacher.get_full_name()))
+        return redirect('teacher_list')
+    return render(request, 'students/teacher_form.html', {
+        'form': form,
+        'title': 'Edit teacher',
+        'teacher': teacher,
+    })
+
+
+@login_required
+def teacher_delete(request, pk):
+    teacher = get_object_or_404(Teacher, pk=pk)
+    if request.method == 'POST':
+        name = teacher.get_full_name()
+        teacher.delete()
+        messages.success(request, format_html('Teacher <strong>{}</strong> was deleted.', name))
+        return redirect('teacher_list')
+    return render(request, 'students/teacher_confirm_delete.html', {'teacher': teacher})

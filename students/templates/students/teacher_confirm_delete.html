@@ -1,0 +1,16 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Delete teacher | RCMR{% endblock %}
+
+{% block content %}
+<div class="confirm-shell">
+    <section class="panel confirm-panel text-center">
+        <div class="confirm-icon" aria-hidden="true">!</div>
+        <div class="eyebrow" style="color:#b84c47">Teacher record / Remove</div>
+        <h1 class="h3 fw-bold mt-2 mb-2">Remove this teacher?</h1>
+        <p class="page-subtitle mb-4">This will permanently remove the record from the directory.</p>
+        <div class="confirm-record mb-4"><div class="student-name">{{ teacher.get_full_name }}</div><div class="student-email mt-1">{{ teacher.teacher_id }} / {{ teacher.email }}</div><div class="student-email mt-1">{{ teacher.department }} / {{ teacher.specialization }}</div></div>
+        <form method="post" class="confirm-actions">{% csrf_token %}<a href="{% url 'teacher_list' %}" class="btn btn-light">Keep record</a><button type="submit" class="btn btn-danger">Remove teacher</button></form>
+    </section>
+</div>
+{% endblock %}

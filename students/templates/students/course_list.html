@@ -1,0 +1,40 @@
+{% extends 'students/base.html' %}
+
+{% block title %}Course directory | RCMR{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div><div class="eyebrow">Academic records</div><h1 class="page-title">Course directory</h1><p class="page-subtitle">Search and manage the courses offered by the institution.</p></div>
+    <a href="{% url 'course_create' %}" class="btn btn-primary"><span class="me-2" aria-hidden="true">+</span>Add course</a>
+</header>
+
+<section class="row g-3 mb-4" aria-label="Course summary">
+    <div class="col-sm-6 col-xl-4"><div class="stat-card"><div><div class="stat-label">Total courses</div><div class="stat-value">{{ total_courses }}</div></div><div class="stat-icon" aria-hidden="true">CR</div></div></div>
+    <div class="col-sm-6 col-xl-4"><div class="stat-card"><div><div class="stat-label">Active courses</div><div class="stat-value">{{ active_courses }}</div></div><div class="stat-icon" aria-hidden="true">ON</div></div></div>
+    <div class="col-xl-4"><div class="stat-card"><div><div class="stat-label">Records in this view</div><div class="stat-value">{{ filtered_count }} <span class="fs-6 fw-semibold text-secondary">/ {{ total_courses }}</span></div></div><div class="stat-icon" aria-hidden="true">↗</div></div></div>
+</section>
+
+<form method="get" class="panel filter-panel" role="search">
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-5"><label for="course-search" class="form-label">Find a course</label><div class="input-group"><span class="input-group-text" aria-hidden="true">Search</span><input id="course-search" class="form-control" type="search" name="search" value="{{ search_query }}" placeholder="Code, name, or department"></div></div>
+        <div class="col-sm-6 col-lg-3"><label for="department-filter" class="form-label">Department</label><select id="department-filter" class="form-select" name="department"><option value="">All departments</option>{% for department in departments %}<option value="{{ department }}" {% if department_filter == department %}selected{% endif %}>{{ department }}</option>{% endfor %}</select></div>
+        <div class="col-sm-6 col-lg-2"><label for="status-filter" class="form-label">Status</label><select id="status-filter" class="form-select" name="status"><option value="">All statuses</option><option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option></select></div>
+        <div class="col-6 col-lg-1 d-grid"><button class="btn btn-primary" type="submit">Apply</button></div>
+        <div class="col-6 col-lg-1 d-grid"><a class="btn btn-light" href="{% url 'course_list' %}">Clear</a></div>
+    </div>
+</form>
+
+<section class="panel table-panel" aria-label="Course records">
+    <div class="table-toolbar"><div><div class="table-title">Course records</div><div class="table-meta">{{ filtered_count }} result{{ filtered_count|pluralize }}{% if search_query or department_filter or status_filter %} / filtered view{% endif %}</div></div><a class="btn btn-light" href="{% url 'course_export' %}?search={{ search_query|urlencode }}&amp;department={{ department_filter|urlencode }}&amp;status={{ status_filter|urlencode }}">Download CSV</a></div>
+    <div class="table-responsive"><table class="table">
+        <thead><tr><th scope="col">Course</th><th scope="col">Code</th><th scope="col">Department</th><th scope="col">Credits</th><th scope="col">Status</th><th scope="col" class="text-end">Manage</th></tr></thead>
+        <tbody>
+        {% for course in courses %}
+            <tr><td><div class="student-name">{{ course.name }}</div><div class="student-email">{{ course.description|truncatechars:60|default:'No description' }}</div></td><td><span class="student-id">{{ course.code }}</span></td><td><span class="course-tag">{{ course.department }}</span></td><td>{{ course.credits }}</td><td>{% if course.is_active %}<span class="year-tag">Active</span>{% else %}<span class="course-tag">Inactive</span>{% endif %}</td><td class="text-end text-nowrap"><a class="action-link" href="{% url 'course_update' course.pk %}">Edit</a><a class="action-link text-danger" href="{% url 'course_delete' course.pk %}">Delete</a></td></tr>
+        {% empty %}
+            <tr><td colspan="6"><div class="empty-state"><div class="empty-mark" aria-hidden="true">CR</div><div class="empty-title">No matching courses</div><p class="empty-copy mb-3">{% if search_query or department_filter or status_filter %}Try a different search or clear the filters.{% else %}Add a course to begin building the catalog.{% endif %}</p>{% if search_query or department_filter or status_filter %}<a class="btn btn-light" href="{% url 'course_list' %}">Clear filters</a>{% else %}<a class="btn btn-primary" href="{% url 'course_create' %}">Add a course</a>{% endif %}</div></td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}

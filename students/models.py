@@ -25,3 +25,47 @@ class Student(models.Model):
 
     def get_full_name(self):
         return f"{self.first_name} {self.last_name}"
+
+
+class Course(models.Model):
+    code = models.CharField(max_length=20, unique=True)
+    name = models.CharField(max_length=150)
+    department = models.CharField(max_length=100)
+    credits = models.PositiveSmallIntegerField(default=3)
+    description = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ('code', 'name')
+
+    def __str__(self):
+        return f"{self.code} - {self.name}"
+
+
+class Teacher(models.Model):
+    STATUS_CHOICES = [
+        ('active', 'Active'),
+        ('leave', 'On leave'),
+        ('inactive', 'Inactive'),
+    ]
+
+    teacher_id = models.CharField(max_length=20, unique=True)
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100)
+    email = models.EmailField(unique=True)
+    department = models.CharField(max_length=100)
+    specialization = models.CharField(max_length=150)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='active')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ('last_name', 'first_name', 'teacher_id')
+
+    def __str__(self):
+        return f"{self.teacher_id} - {self.first_name} {self.last_name}"
+
+    def get_full_name(self):
+        return f"{self.first_name} {self.last_name}"
